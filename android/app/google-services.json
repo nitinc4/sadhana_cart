@@ -1,0 +1,98 @@
+{
+  "project_info": {
+    "project_number": "126398142924",
+    "project_id": "sadhana-cart",
+    "storage_bucket": "sadhana-cart.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:126398142924:android:cb36224513b0c26785a569",
+        "android_client_info": {
+          "package_name": "com.innomatrics.sadhana_cart"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "126398142924-g8jo7n940aaqvr40ghmkv8uep7tko7di.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.innomatrics.sadhana_cart",
+            "certificate_hash": "67a1f369fe556675ba8b7d942bfb246471059ea0"
+          }
+        },
+        {
+          "client_id": "126398142924-got6qbp9at8un84lnbj5fo8mbiklmf2i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.innomatrics.sadhana_cart",
+            "certificate_hash": "8749f4fb01b1da6ff69a0f137d7e7b0d2a830f19"
+          }
+        },
+        {
+          "client_id": "126398142924-t5s8i5vnvlh2v4fdhohfrpitin6bvcp6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtraD4VRw_kJsltygAqzKtcYdyfnLeHZk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "126398142924-t5s8i5vnvlh2v4fdhohfrpitin6bvcp6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "126398142924-57dboao05jgge4fnjfq7tqho218g1cvl.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.vistaraa.app"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:126398142924:android:27f39974d21936c485a569",
+        "android_client_info": {
+          "package_name": "com.vistaraa.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "126398142924-t5s8i5vnvlh2v4fdhohfrpitin6bvcp6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtraD4VRw_kJsltygAqzKtcYdyfnLeHZk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "126398142924-t5s8i5vnvlh2v4fdhohfrpitin6bvcp6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "126398142924-57dboao05jgge4fnjfq7tqho218g1cvl.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.vistaraa.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
