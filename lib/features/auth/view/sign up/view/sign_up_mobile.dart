@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sadhana_cart/core/auth%20service/auth_service.dart';
 import 'package:sadhana_cart/core/common%20repo/auth/auth_notifier.dart';
@@ -7,11 +8,9 @@ import 'package:sadhana_cart/core/constants/app_images.dart';
 import 'package:sadhana_cart/core/disposable/disposable.dart';
 import 'package:sadhana_cart/core/helper/navigation_helper.dart';
 import 'package:sadhana_cart/core/helper/validation_helper.dart';
-import 'package:sadhana_cart/core/service/google_auth_service.dart';
 import 'package:sadhana_cart/core/widgets/custom_text_button.dart';
 import 'package:sadhana_cart/core/widgets/custom_text_form_field.dart';
 import 'package:sadhana_cart/core/widgets/loader.dart';
-import 'package:sadhana_cart/core/widgets/rounded_signin_button.dart';
 import 'package:sadhana_cart/core/widgets/snack_bar.dart';
 import 'package:sadhana_cart/core/common services/customer/customer_service.dart';
 import 'package:sadhana_cart/l10n/app_localizations.dart';
@@ -34,6 +33,16 @@ class _SignUpMobileState extends ConsumerState<SignUpMobile> {
   final confirmPasswordController = TextEditingController();
   final referralController = TextEditingController();
   final formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _requestPermissions();
+  }
+
+  Future<void> _requestPermissions() async {
+    await Permission.microphone.request();
+  }
 
   @override
   void dispose() {
@@ -203,33 +212,6 @@ class _SignUpMobileState extends ConsumerState<SignUpMobile> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    Center(
-                      child: Text(
-                        "or continue with",
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-                        ),
-                      ),
-                    ),
-                    Center(
-                      child: RoundedSigninButton(
-                        imagePath: AppImages.googleSvg,
-                        onTap: () async {
-                          final isSuccess = await GoogleLoginService.signInWithGoogle(context: context);
-                          if (!isSuccess) return;
-                          ref.read(onboardProvider.notifier).setSeen();
-                          await auth.login();
-                          ref.invalidate(getCurrentUserProfile);
-                          if (context.mounted) {
-                            Navigator.pushAndRemoveUntil(
-                              context,
-                              MaterialPageRoute(builder: (_) => const BottomNavOption()),
-                              (_) => false,
-                            );
-                          }
-                        },
-                      ),
-                    ),
                     const SizedBox(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,

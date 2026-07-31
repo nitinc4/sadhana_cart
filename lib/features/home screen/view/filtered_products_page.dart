@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sadhana_cart/core/common%20repo/product/product_notifier.dart';
 import 'package:sadhana_cart/features/home%20screen/widgets/all_products_tile.dart';
+import 'package:sadhana_cart/core/widgets/paginated_product_grid.dart';
 import 'package:sadhana_cart/core/widgets/loader.dart';
 
 class FilteredProductsPage extends ConsumerWidget {
@@ -55,19 +56,11 @@ class FilteredProductsPage extends ConsumerWidget {
               ),
             );
           }
-          return Padding(
+          return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            child: GridView.builder(
-              itemCount: filteredProducts.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-                childAspectRatio: 0.65,
-              ),
-              itemBuilder: (context, index) {
-                return AllProductsTile(product: filteredProducts[index]);
-              },
+            child: PaginatedProductGrid(
+              products: filteredProducts,
+              itemsPerPage: 50,
             ),
           );
         },

@@ -19,6 +19,7 @@ import 'package:sadhana_cart/core/widgets/custom_elevated_button.dart';
 import 'package:sadhana_cart/core/widgets/custom_tile_dropdown.dart';
 import 'package:sadhana_cart/core/widgets/loader.dart';
 import 'package:sadhana_cart/core/widgets/snack_bar.dart';
+import 'package:sadhana_cart/core/ui_template/common widgets/frequently_bought_together.dart';
 import 'package:sadhana_cart/features/auth/view/sign up/view/sign_in_mobile.dart';
 import 'package:sadhana_cart/features/payment/view/payment_main_page.dart';
 import 'package:sadhana_cart/features/payment/controller/offer_provider.dart';
@@ -571,6 +572,9 @@ class _ClothingProductsDetailsState
                 ),
               ),
             ),
+
+            // Frequently Bought Together Section
+            FrequentlyBoughtTogether(product: widget.product),
 
             const SizedBox(height: 12),
 

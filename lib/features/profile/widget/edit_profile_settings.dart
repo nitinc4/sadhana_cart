@@ -11,6 +11,7 @@ import 'package:sadhana_cart/core/widgets/custom_text_form_field.dart';
 import 'package:sadhana_cart/core/widgets/loader.dart';
 import 'package:sadhana_cart/l10n/app_localizations.dart';
 import 'package:sadhana_cart/core/helper/extension_helper.dart';
+import 'package:image_cropper/image_cropper.dart';
 
 class EditProfileSettings extends ConsumerStatefulWidget {
   final String name;
@@ -119,7 +120,31 @@ class _EditProfileSettingsState extends ConsumerState<EditProfileSettings> {
                   onPressed: () async {
                     final picked = await FilePickerHelper.pickImage();
                     if (picked != null) {
-                      ref.read(profileImageProvider.notifier).state = picked;
+                      final theme = Theme.of(context);
+                      final croppedFile = await ImageCropper().cropImage(
+                        sourcePath: picked.path,
+                        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+                        uiSettings: [
+                          AndroidUiSettings(
+                            toolbarTitle: 'Crop Profile Picture',
+                            toolbarColor: theme.colorScheme.primary,
+                            toolbarWidgetColor: theme.colorScheme.onPrimary,
+                            initAspectRatio: CropAspectRatioPreset.square,
+                            lockAspectRatio: true,
+                            hideBottomControls: true,
+                          ),
+                          IOSUiSettings(
+                            title: 'Crop Profile Picture',
+                            aspectRatioLockEnabled: true,
+                            resetAspectRatioEnabled: false,
+                            aspectRatioPickerButtonHidden: true,
+                          ),
+                        ],
+                      );
+                      
+                      if (croppedFile != null) {
+                        ref.read(profileImageProvider.notifier).state = File(croppedFile.path);
+                      }
                     }
                   },
                 ),

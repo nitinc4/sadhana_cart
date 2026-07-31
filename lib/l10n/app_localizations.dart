@@ -1099,6 +1099,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to delete account. Please try again.'**
   String get unableToDeleteAccount;
+
+  /// No description provided for @brands.
+  ///
+  /// In en, this message translates to:
+  /// **'Brands'**
+  String get brands;
+
+  /// No description provided for @exploreProductsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore products from'**
+  String get exploreProductsFrom;
+
+  /// No description provided for @shopNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Now'**
+  String get shopNow;
+
+  /// No description provided for @popularCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Categories'**
+  String get popularCategories;
+
+  /// No description provided for @recommendedProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended Products'**
+  String get recommendedProducts;
+
+  /// No description provided for @letsBeginShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s begin your Sadhana Cart shopping'**
+  String get letsBeginShopping;
+
+  /// No description provided for @getFirstOrderDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Get ₹50 OFF on your first order!'**
+  String get getFirstOrderDiscount;
+
+  /// No description provided for @loginToShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Login to Shop'**
+  String get loginToShop;
+
+  /// No description provided for @detecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Detecting...'**
+  String get detecting;
 }
 
 class _AppLocalizationsDelegate

@@ -439,7 +439,7 @@ class ProductModel {
   // 🔥 COMPLETE FIXED fromMap - Handles ALL Excel parsing issues
   factory ProductModel.fromMap(Map<String, dynamic> map) {
     return ProductModel(
-      productid: map['productid']?.toString(),
+      productid: (map['productId'] ?? map['productid'])?.toString(),
       name: map['name']?.toString(),
       // ✅ name_lower fallback (explicit to avoid analyzer warning)
       name_lower: map['name_lower'] != null

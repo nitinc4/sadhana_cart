@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sadhana_cart/core/colors/app_color.dart';
 import 'package:sadhana_cart/core/common model/product/product_model.dart';
 import 'package:sadhana_cart/core/helper/recommendation_helper.dart';
-import 'package:sadhana_cart/core/skeletonizer/product_grid_loader.dart';
+import 'package:sadhana_cart/core/common repo/product/product_notifier.dart';
 import 'package:sadhana_cart/features/home screen/widgets/all_products_tile.dart';
+import 'package:sadhana_cart/core/widgets/paginated_product_grid.dart';
+import 'package:sadhana_cart/core/skeletonizer/product_grid_loader.dart';
 import 'package:sadhana_cart/features/search product/model/product_filter.dart';
 import 'package:sadhana_cart/features/search product/view model/filter_product_notifier.dart';
 import 'package:sadhana_cart/features/search product/view model/search_and_filter_providers.dart';
@@ -13,6 +15,7 @@ import 'package:sadhana_cart/features/search product/widgets/premium_filter_page
 import 'package:sadhana_cart/features/search product/widgets/voice_search_button.dart';
 import 'package:sadhana_cart/core/disposable/disposable.dart';
 import 'package:sadhana_cart/core/helper/navigation_helper.dart';
+import 'package:sadhana_cart/features/home%20screen/model/custom_home_page_drawer.dart';
 
 
 class SearchProductMobile extends ConsumerStatefulWidget {
@@ -145,6 +148,7 @@ class _SearchProductMobileState extends ConsumerState<SearchProductMobile>
     final activeFilterCount = _countActiveFilters(filter, isFilterApplied);
 
     return Scaffold(
+      drawer: const CustomHomePageDrawer(),
       backgroundColor: theme.brightness == Brightness.dark 
           ? theme.scaffoldBackgroundColor 
           : const Color(0xFFF4F6FB),
@@ -1263,17 +1267,12 @@ class _ResultsGrid extends StatelessWidget {
         if (results.isEmpty) {
           return _emptyState(context);
         }
-        return GridView.builder(
+        return SingleChildScrollView(
           padding: const EdgeInsets.all(10),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 0.65,
+          child: PaginatedProductGrid(
+            products: results,
+            itemsPerPage: 50,
           ),
-          itemCount: results.length,
-          itemBuilder: (context, index) =>
-              AllProductsTile(product: results[index]),
         );
       },
       loading: () => GridView.builder(

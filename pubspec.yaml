@@ -2,7 +2,7 @@ name: sadhana_cart
 description: "A new Flutter project."
 publish_to: "none"
 
-version: 1.0.0+28
+version: 2.0.0+1
 
 environment:
   sdk: ^3.9.0
@@ -59,6 +59,8 @@ dependencies:
   image_picker: ^1.1.2
   cloud_functions: ^6.0.5
   flutter_secure_storage: ^9.0.0
+  share_plus: ^12.0.2
+  image_cropper: ^12.2.1
 
 dev_dependencies:
   flutter_test:

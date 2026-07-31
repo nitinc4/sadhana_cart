@@ -71,38 +71,50 @@ class RatingService {
   static Future<List<RatingModel>> fetchRating({
     required String productId,
   }) async {
-    final snap = await _ratingRef
-        .where('productid', isEqualTo: productId)
-        .orderBy('createdAt', descending: true)
-        .get();
+    final snap1 = await _ratingRef.where('productId', isEqualTo: productId).get();
+    final snap2 = await _ratingRef.where('productid', isEqualTo: productId).get();
 
-    return snap.docs
+    final allDocs = <String, QueryDocumentSnapshot>{};
+    for (var doc in snap1.docs) allDocs[doc.id] = doc;
+    for (var doc in snap2.docs) allDocs[doc.id] = doc;
+
+    final docs = allDocs.values
         .map((e) =>
         RatingModel.fromMap(
             e.data() as Map<String, dynamic>))
         .toList();
+    
+    docs.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return docs;
   }
 
   // ---------------- AVERAGE ----------------
   static Future<double> getAverageRating({
     required String productId,
   }) async {
-    final snap = await _ratingRef
-        .where('productid', isEqualTo: productId)
-        .get();
+    final snap1 = await _ratingRef.where('productId', isEqualTo: productId).get();
+    final snap2 = await _ratingRef.where('productid', isEqualTo: productId).get();
 
-    if (snap.docs.isEmpty) return 0;
+    final allDocs = <String, QueryDocumentSnapshot>{};
+    for (var doc in snap1.docs) allDocs[doc.id] = doc;
+    for (var doc in snap2.docs) allDocs[doc.id] = doc;
+
+    if (allDocs.isEmpty) return 0;
 
     double total = 0;
 
-    for (final doc in snap.docs) {
-      final data =
-      doc.data() as Map<String, dynamic>;
-      total += (data['rating'] ?? 0).toDouble();
+    for (final doc in allDocs.values) {
+      final data = doc.data() as Map<String, dynamic>;
+      final ratingVal = data['rating'];
+      if (ratingVal is num) {
+        total += ratingVal.toDouble();
+      } else if (ratingVal != null) {
+        total += double.tryParse(ratingVal.toString()) ?? 0.0;
+      }
     }
 
     return double.parse(
-      (total / snap.docs.length).toStringAsFixed(1),
+      (total / allDocs.length).toStringAsFixed(1),
     );
   }
 

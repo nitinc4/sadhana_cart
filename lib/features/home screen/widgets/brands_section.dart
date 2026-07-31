@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sadhana_cart/core/common%20repo/brand/brand_notifier.dart';
 import 'package:sadhana_cart/core/helper/navigation_helper.dart';
 import 'package:sadhana_cart/features/home%20screen/view/brand_details_page.dart';
+import 'package:sadhana_cart/l10n/app_localizations.dart';
 
 class BrandsSection extends ConsumerWidget {
   const BrandsSection({super.key});
@@ -34,7 +35,7 @@ class BrandsSection extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Text(
-              'Brands',
+              AppLocalizations.of(context)!.brands,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
@@ -113,7 +114,7 @@ class BrandsSection extends ConsumerWidget {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             child: Text(
-                              brand.description.isNotEmpty ? brand.description : "Explore products from ${brand.name}",
+                              brand.description.isNotEmpty ? brand.description : "${AppLocalizations.of(context)!.exploreProductsFrom} ${brand.name}",
                               textAlign: TextAlign.center,
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
@@ -131,7 +132,7 @@ class BrandsSection extends ConsumerWidget {
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           child: Text(
-                            "Shop now",
+                            AppLocalizations.of(context)!.shopNow,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: const Color(0xFF1976D2), // Blue color
                               fontWeight: FontWeight.w600,

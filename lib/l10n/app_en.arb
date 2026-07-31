@@ -151,7 +151,6 @@
   "writeAReview": "Write a review",
   "noReviewsYet": "No reviews yet. Be the first to review this product.",
   "writeAReviewDialogTitle": "Write a Review",
-  "cancel": "Cancel",
   "pleaseSelectRating": "Please select a rating",
   "pleaseWriteReview": "Please write a review",
   "reviewSubmittedSuccessfully": "Review submitted successfully!",
@@ -165,5 +164,14 @@
   "deleteAccountLabel": "Delete Account",
   "deleteAccountWarning": "Are you sure you want to delete your account? This action cannot be undone.",
   "accountDeletedSuccess": "Account deleted successfully.",
-  "unableToDeleteAccount": "Unable to delete account. Please try again."
+  "unableToDeleteAccount": "Unable to delete account. Please try again.",
+  "brands": "Brands",
+  "exploreProductsFrom": "Explore products from",
+  "shopNow": "Shop Now",
+  "popularCategories": "Popular Categories",
+  "recommendedProducts": "Recommended Products",
+  "letsBeginShopping": "Let's begin your Sadhana Cart shopping",
+  "getFirstOrderDiscount": "Get ₹50 OFF on your first order!",
+  "loginToShop": "Login to Shop",
+  "detecting": "Detecting..."
 }

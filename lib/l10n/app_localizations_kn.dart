@@ -526,4 +526,31 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get unableToDeleteAccount =>
       'ಖಾತೆಯನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಪುನಃ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get brands => 'Brands';
+
+  @override
+  String get exploreProductsFrom => 'Explore products from';
+
+  @override
+  String get shopNow => 'Shop Now';
+
+  @override
+  String get popularCategories => 'Popular Categories';
+
+  @override
+  String get recommendedProducts => 'Recommended Products';
+
+  @override
+  String get letsBeginShopping => 'Let\'s begin your Sadhana Cart shopping';
+
+  @override
+  String get getFirstOrderDiscount => 'Get ₹50 OFF on your first order!';
+
+  @override
+  String get loginToShop => 'Login to Shop';
+
+  @override
+  String get detecting => 'Detecting...';
 }

@@ -1,4 +1,4 @@
-﻿{
+{
   "appTitle": "ಸಾಧನ ಕಾರ್ಟ್",
   "darkMode": "ಡಾರ್ಕ್ ಮೋಡ್",
   "lightMode": "ಲೈಟ್ ಮೋಡ್",
@@ -109,7 +109,6 @@
   "expiryHint": "MM/YY",
   "cvvHint": "XXX",
   "delete": "ಅಳಿಸಿ",
-  "assistiveWeAreHappy": "ನಾವು ನಿಮಗೆ ಸಹಾಯ ಮಾಡಲು ಸಂತೋಷಪಡುತ್ತಿದ್ದೇವೆ",
   "deleteAccountTitle": "ಖಾತೆಯನ್ನು ಅಳಿಸಿ",
   "chatSupport": "ಚಾಟ್ ಬೆಂಬಲ",
   "alreadyReferred": "ಈಗಾಗಲೇ ಉಲ್ಲೇಖಿಸಲಾಗಿದೆ",
@@ -122,7 +121,6 @@
   "sadhanaCart": "ಸಾಧನ ಕಾರ್ಟ್",
   "home": "ಮುಖ್ಯ",
   "categories": "ವರ್ಗಗಳು",
-  "cart": "ಕಾರ್ಟ್",
   "profile": "ಪ್ರೊಫೈಲ್",
   "allCategories": "ಎಲ್ಲಾ ವರ್ಗಗಳು",
   "yourCart": "ನಿಮ್ಮ ಕಾರ್ಟ್",
@@ -153,7 +151,6 @@
   "writeAReview": "ಸಮೀಕ್ಷೆ ಬರೆಯಿರಿ",
   "noReviewsYet": "ಇನ್ನೂ ಸಮೀಕ್ಷೆಗಳಿಲ್ಲ. ಈ ಉತ್ಪನ್ನಕ್ಕೆ ಮೊದಲ ಸಮೀಕ್ಷೆ ನೀಡಿ.",
   "writeAReviewDialogTitle": "ಸಮೀಕ್ಷೆ ಬರೆಯಿರಿ",
-  "cancel": "ರದ್ದುಮಾಡಿ",
   "pleaseSelectRating": "ದಯವಿಟ್ಟು ರೇಟಿಂಗ್ ಆಯ್ಕೆ ಮಾಡಿ",
   "pleaseWriteReview": "ದಯವಿಟ್ಟು ಸಮೀಕ್ಷೆ ಬರೆಯಿರಿ",
   "reviewSubmittedSuccessfully": "ಸಮೀಕ್ಷೆ ಯಶಸ್ವಿಯಾಗಿ ಸಲ್ಲಿಸಲಾಯಿತು!",
@@ -167,5 +164,14 @@
   "deleteAccountLabel": "ಖಾತೆ ಅಳಿಸಿ",
   "deleteAccountWarning": "ನೀವು ಖಾತೆಯನ್ನು ಅಳಿಸಲು ಖಚಿತವಾಗಿದ್ದೀರಾ? ಈ ಕ್ರಿಯೆಯನ್ನು 되ರುವುದಿಲ್ಲ.",
   "accountDeletedSuccess": "ಖಾತೆ ಯಶಸ್ವಿಯಾಗಿ ಅಳಿಸಲಾಯಿತು.",
-  "unableToDeleteAccount": "ಖಾತೆಯನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಪುನಃ ಪ್ರಯತ್ನಿಸಿ."
+  "unableToDeleteAccount": "ಖಾತೆಯನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಪುನಃ ಪ್ರಯತ್ನಿಸಿ.",
+  "brands": "Brands",
+  "exploreProductsFrom": "Explore products from",
+  "shopNow": "Shop Now",
+  "popularCategories": "Popular Categories",
+  "recommendedProducts": "Recommended Products",
+  "letsBeginShopping": "Let's begin your Sadhana Cart shopping",
+  "getFirstOrderDiscount": "Get ₹50 OFF on your first order!",
+  "loginToShop": "Login to Shop",
+  "detecting": "Detecting..."
 }

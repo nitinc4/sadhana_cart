@@ -27,28 +27,11 @@ class _VoiceSearchButtonState extends State<VoiceSearchButton> {
   @override
   void initState() {
     super.initState();
-    _initSpeech();
+    // Do not initialize automatically on start to avoid immediate "permission denied" popups
   }
 
   Future<void> _initSpeech() async {
     try {
-      // Explicitly check and request microphone permission
-      var status = await Permission.microphone.status;
-      if (status.isDenied) {
-        status = await Permission.microphone.request();
-      }
-
-      if (status.isPermanentlyDenied) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Microphone permission is permanently denied. Please enable it in settings.')),
-          );
-        }
-        return;
-      }
-
-      if (!status.isGranted) return;
-
       final available = await _speech.initialize(
         onError: (e) {
           if (!mounted) return;
@@ -64,6 +47,12 @@ class _VoiceSearchButtonState extends State<VoiceSearchButton> {
 
       if (!mounted) return;
       setState(() => _initialized = available);
+      
+      if (!available && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Speech recognition not available on this device.')),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() => _initialized = false);
@@ -71,6 +60,12 @@ class _VoiceSearchButtonState extends State<VoiceSearchButton> {
   }
 
   Future<void> _toggleListening() async {
+    // Ensure initialized before listening
+    if (!_initialized) {
+      await _initSpeech();
+      if (!_initialized) return;
+    }
+
     // If currently listening, stop
     if (_isListening) {
       try {
@@ -79,19 +74,6 @@ class _VoiceSearchButtonState extends State<VoiceSearchButton> {
       if (!mounted) return;
       setState(() => _isListening = false);
       return;
-    }
-
-    // If not initialized, try to initialize again (this will also request permission)
-    if (!_initialized) {
-      await _initSpeech();
-      if (!_initialized) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Voice input not available or permission denied.')),
-          );
-        }
-        return;
-      }
     }
 
     // Start listening
@@ -118,7 +100,6 @@ class _VoiceSearchButtonState extends State<VoiceSearchButton> {
   void _onSpeechResult(SpeechRecognitionResult result) {
     if (!mounted) return;
     final text = result.recognizedWords.trim();
-    // Update on partials too; if empty we avoid overwriting
     if (text.isEmpty) return;
     
     widget.controller.text = text;
@@ -126,7 +107,6 @@ class _VoiceSearchButtonState extends State<VoiceSearchButton> {
       TextPosition(offset: text.length),
     );
 
-    // Only submit the search if the result is final
     if (result.finalResult) {
       widget.onResult?.call();
     }
@@ -143,20 +123,8 @@ class _VoiceSearchButtonState extends State<VoiceSearchButton> {
 
   @override
   Widget build(BuildContext context) {
-    // If speech is not initialized or unavailable, disable the mic button
     return IconButton(
-      onPressed: () async {
-        if (!_initialized) {
-          await _initSpeech();
-          if (!_initialized && mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Microphone permission not granted or voice not available.')),
-            );
-            return;
-          }
-        }
-        await _toggleListening();
-      },
+      onPressed: _toggleListening,
       icon: _isListening
           ? const SizedBox(
               width: 24,
@@ -164,7 +132,7 @@ class _VoiceSearchButtonState extends State<VoiceSearchButton> {
               child: Loader(size: 18),
             )
           : const Icon(Icons.mic),
-      tooltip: _isListening ? 'Listening…' : (_initialized ? 'Voice search' : 'Voice unavailable'),
+      tooltip: _isListening ? 'Listening…' : 'Voice search',
     );
   }
 }

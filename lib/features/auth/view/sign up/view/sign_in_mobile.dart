@@ -8,10 +8,8 @@ import 'package:sadhana_cart/core/common repo/auth/auth_notifier.dart';
 import 'package:sadhana_cart/core/constants/app_images.dart';
 import 'package:sadhana_cart/core/helper/navigation_helper.dart';
 import 'package:sadhana_cart/core/helper/validation_helper.dart';
-import 'package:sadhana_cart/core/service/google_auth_service.dart';
 import 'package:sadhana_cart/core/widgets/custom_text_button.dart';
 import 'package:sadhana_cart/core/widgets/custom_text_form_field.dart';
-import 'package:sadhana_cart/core/widgets/rounded_signin_button.dart';
 import 'package:sadhana_cart/core/widgets/snack_bar.dart';
 import 'package:sadhana_cart/features/auth/view/forgot password/view/forgot_password_mobile.dart';
 import 'package:sadhana_cart/features/auth/view/otp/otp_login_page.dart';
@@ -248,48 +246,7 @@ class _SignInMobileState extends ConsumerState<SignInMobile> {
                         ),
                       ),
 
-                      const SizedBox(height: 16),
 
-                      /// GOOGLE LOGIN
-                      Center(
-                        child: RoundedSigninButton(
-                          imagePath: AppImages.googleSvg,
-                          onTap: () async {
-                            setState(() => _isSigningIn = true);
-
-                            try {
-                              final isSuccess =
-                              await GoogleLoginService.signInWithGoogle(
-                                  context: context);
-
-                              if (!isSuccess) return;
-
-                              await ref
-                                  .read(authNotifierProvider.notifier)
-                                  .login();
-
-                              final uid = FirebaseAuth
-                                  .instance.currentUser?.uid;
-
-                              if (uid != null) {
-                                await WalletCoinService.initWallet(uid);
-                              }
-
-                              if (context.mounted) {
-                                Navigator.pushAndRemoveUntil(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => const BottomNavOption()),
-                                  (_) => false,
-                                );
-                              }
-                            } finally {
-                              if (mounted) {
-                                setState(() => _isSigningIn = false);
-                              }
-                            }
-                          },
-                        ),
-                      ),
 
                       const SizedBox(height: 24),
 

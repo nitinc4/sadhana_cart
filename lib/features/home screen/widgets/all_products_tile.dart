@@ -7,6 +7,12 @@ import 'package:sadhana_cart/core/constants/constants.dart';
 import 'package:sadhana_cart/core/helper/cache_manager_helper.dart';
 import 'package:sadhana_cart/core/helper/navigation_helper.dart';
 import 'package:sadhana_cart/core/skeletonizer/image_loader.dart';
+import 'package:sadhana_cart/core/common repo/favorite/fav_model_notifier.dart';
+import 'package:sadhana_cart/core/common services/favorite/favorite_service.dart';
+import 'package:sadhana_cart/core/common repo/auth/auth_notifier.dart';
+import 'package:sadhana_cart/features/rating/view model/rating_notifier.dart';
+import 'package:collection/collection.dart';
+import 'package:sadhana_cart/core/widgets/snack_bar.dart';
 
 class AllProductsTile extends ConsumerWidget {
   final ProductModel product;
@@ -110,6 +116,67 @@ class AllProductsTile extends ConsumerWidget {
                           ),
                         ),
                       ),
+                    // Heart icon (top-right)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Consumer(
+                        builder: (context, ref, child) {
+                          final favSet = ref.watch(favoriteModelProvider);
+                          final isLoggedIn = ref.watch(authNotifierProvider);
+                          
+                          final model = favSet.firstWhereOrNull(
+                            (e) => e.productid == product.productid,
+                          );
+                          final favoriteId = model?.favoriteId;
+                          final isFavorite = favoriteId != null;
+
+                          return IconButton(
+                            icon: Icon(
+                              isFavorite ? Icons.favorite : Icons.favorite_border, 
+                              color: isFavorite ? Colors.red : Colors.white,
+                            ),
+                            onPressed: () async {
+                              if (!isLoggedIn) {
+                                showCustomSnackbar(
+                                  type: ToastType.error,
+                                  message: "Please login to add to wishlist",
+                                  context: context,
+                                );
+                                return;
+                              }
+
+                              if (isFavorite) {
+                                final success = await FavoriteService.deleteFavorite(
+                                  favoriteId: favoriteId,
+                                  product: product,
+                                  ref: ref,
+                                );
+                                if (success && context.mounted) {
+                                  showCustomSnackbar(
+                                    type: ToastType.success,
+                                    message: "Removed from wishlist",
+                                    context: context,
+                                  );
+                                }
+                              } else {
+                                final success = await FavoriteService.addToFavorite(
+                                  product: product,
+                                  ref: ref,
+                                );
+                                if (success && context.mounted) {
+                                  showCustomSnackbar(
+                                    type: ToastType.success,
+                                    message: "Added to wishlist",
+                                    context: context,
+                                  );
+                                }
+                              }
+                            },
+                          );
+                        },
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -141,8 +208,31 @@ class AllProductsTile extends ConsumerWidget {
                 ),
               ),
             ),
+            Consumer(
+              builder: (context, ref, child) {
+                final ratingAsync = ref.watch(avgRatingProvider(product.productid ?? ''));
+                final double finalRating = ratingAsync.value ?? (product.rating ?? 0.0);
+                
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  child: Row(
+                    children: [
+                      Icon(Icons.star, color: Colors.amber, size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        finalRating.toStringAsFixed(1),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              padding: const EdgeInsets.fromLTRB(8, 2, 8, 8),
               child: Row(
                 children: [
                   Text(

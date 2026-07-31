@@ -1,0 +1,22 @@
+Enhancements of the website
+
+✔ 1.Header category bar icons -app @done(26-07-28 13:42)
+✔ 2.Dark mode fonts -app: white bar on top of the hamburger menu @done(26-07-28 13:42)
+✔ show ham menu button in all screens @done(26-07-28 13:42)
+✔ 3.Add product rating -app: show a star rating in the product cards in the home screen aswell @done(26-07-28 14:07)
+✔ 4.Add Wishlist Heart ❤️ - Top-right corner of all products -app: Heart icon at top right of product image @done(26-07-29 12:09)
+✔ 5.Brand categorization -app @done(26-07-28 10:56)
+✔ 7.User Profile page -app @done(26-07-28 13:42)
+✔ 8.Edit Profile photo - crop functionality -app: option to crop and set profile pic @done(26-07-29 15:27)
+✔ 9.Infinite products loading -app: load 50 products and then add a page indicator @done(26-07-28 13:42)
+✔ 10.Sadahana coins -app @done(26-07-28 11:48)
+✔ 11.use rich Gradient colors -app: use the same bg gradient as in the category page @done(26-07-28 13:42)
+✔ 12.While adding address - phone number length validation and based on zip code location should detect -app @done(26-07-28 13:43)
+✔ 15.Multi language not reflecting at all places -app: home page brands, cart page (whn empty) popular categories and recomended products, my profile page @done(26-07-29 17:10)
+✔ 16.Dynamic Greeting - Personalised -app: add whn app opens @done(26-07-28 13:44)
+✔ 17.Frequently Bought Together -app @done(26-07-29 17:17)
+✔ 18.Share products -app: Share button on the product details page @done(26-07-29 12:09)
+✔ 14.Sticky header ad images: dont auto scroll the banners, add arrow buttons on the sides, and add a glow with the banner colours make it dynamic @done(26-07-29 16:51)
+✔ pop up adds @done(26-07-31 10:37)
+
+

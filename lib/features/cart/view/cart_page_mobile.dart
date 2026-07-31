@@ -23,6 +23,8 @@ import 'package:sadhana_cart/features/profile/widget/address/model/address_model
 import 'package:sadhana_cart/features/sub category/view/subcategory_page.dart';
 import 'package:sadhana_cart/core/constants/razorpay_offer.dart';
 import 'package:sadhana_cart/features/payment/controller/offer_provider.dart';
+import 'package:sadhana_cart/features/home%20screen/model/custom_home_page_drawer.dart';
+import 'package:sadhana_cart/core/themes/app_themes.dart';
 
 class CartPageMobile extends ConsumerStatefulWidget {
   final PreferredSizeWidget? appBar;
@@ -70,11 +72,14 @@ class _CartPageMobileState extends ConsumerState<CartPageMobile> {
     // LOGGED IN + CART EMPTY → big empty state + real categories + products grid
     if (cart.cart.isEmpty) {
       return Scaffold(
+        drawer: const CustomHomePageDrawer(),
         appBar: widget.appBar ??
             AppBar(
               title: Text(AppLocalizations.of(context)!.myCart),
             ),
-        body: SingleChildScrollView(
+        body: Container(
+          decoration: AppThemes.getBackgroundGradient(context),
+          child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -126,8 +131,8 @@ class _CartPageMobileState extends ConsumerState<CartPageMobile> {
                       );
                     }
                   },
-                  child: const Text(
-                    'Shop Now',
+                  child: Text(
+                    AppLocalizations.of(context)!.shopNow,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -141,7 +146,7 @@ class _CartPageMobileState extends ConsumerState<CartPageMobile> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Popular Categories',
+                  AppLocalizations.of(context)!.popularCategories,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -241,7 +246,7 @@ class _CartPageMobileState extends ConsumerState<CartPageMobile> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Recommended Products',
+                  AppLocalizations.of(context)!.recommendedProducts,
                   key: _productsScrollKey,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
@@ -271,14 +276,18 @@ class _CartPageMobileState extends ConsumerState<CartPageMobile> {
             ],
           ),
         ),
+        ),
       );
     }
 
     // LOGGED IN + CART HAS ITEMS → normal cart
     return Scaffold(
+      drawer: const CustomHomePageDrawer(),
       appBar: widget.appBar,
-      body: Column(
-        children: [
+      body: Container(
+        decoration: AppThemes.getBackgroundGradient(context),
+        child: Column(
+          children: [
           Expanded(
             child: ListView.builder(
               itemCount: cart.cart.length,
@@ -375,6 +384,7 @@ class _CartPageMobileState extends ConsumerState<CartPageMobile> {
           ),
         ],
       ),
+      ),
     );
   }
 }
@@ -396,6 +406,7 @@ class _GuestHome extends StatelessWidget {
     products.length > 20 ? 20 : products.length; // limit to 20
 
     return Scaffold(
+      drawer: const CustomHomePageDrawer(),
       appBar: AppBar(
         title: Row(
           children: [
@@ -415,14 +426,16 @@ class _GuestHome extends StatelessWidget {
               Text(
                 address?.city.isNotEmpty == true
                     ? address!.city
-                    : 'Detecting...',
+                    : AppLocalizations.of(context)!.detecting,
               ),
               const SizedBox(width: 16),
             ],
           ),
         ],
       ),
-      body: SingleChildScrollView(
+      body: Container(
+        decoration: AppThemes.getBackgroundGradient(context),
+        child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -439,8 +452,8 @@ class _GuestHome extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Let’s begin your Sadhana Cart shopping',
+                  Text(
+                    AppLocalizations.of(context)!.letsBeginShopping,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -465,14 +478,14 @@ class _GuestHome extends StatelessWidget {
                             : const Color(0xFFFFE39C),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Text(
-                            'Get ₹50 OFF on your first order!',
+                            AppLocalizations.of(context)!.getFirstOrderDiscount,
                             style: TextStyle(fontWeight: FontWeight.w600),
                           ),
-                          Spacer(),
-                          Icon(Icons.arrow_forward_ios, size: 14),
+                          const Spacer(),
+                          const Icon(Icons.arrow_forward_ios, size: 14),
                         ],
                       ),
                     ),
@@ -500,8 +513,8 @@ class _GuestHome extends StatelessWidget {
                     screen: const SignInMobile(),
                   );
                 },
-                child: const Text(
-                  'Login to Shop',
+                child: Text(
+                  AppLocalizations.of(context)!.loginToShop,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -511,8 +524,8 @@ class _GuestHome extends StatelessWidget {
             ),
 
             const SizedBox(height: 24),
-            const Text(
-              'Recommended for You',
+            Text(
+              AppLocalizations.of(context)!.recommendedForYou,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -538,6 +551,7 @@ class _GuestHome extends StatelessWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -566,7 +580,7 @@ class _GuestProductCard extends StatelessWidget {
         imageUrl: imageUrl,
         name: name,
         price: price,
-        buttonLabel: 'Add to Cart',
+        buttonLabel: AppLocalizations.of(context)!.addToCart,
         onButtonPressed: () {
           navigateTo(context: context, screen: const SignInMobile());
         },
@@ -591,7 +605,7 @@ class _ProductCardForLoggedIn extends ConsumerWidget {
       imageUrl: imageUrl,
       name: name,
       price: price,
-      buttonLabel: 'Add to Cart',
+      buttonLabel: AppLocalizations.of(context)!.addToCart,
       onButtonPressed: () {
         // adapt this to your real signature in cart_notifier.dart
         ref.read(cartProvider.notifier).addToCart(product: product);

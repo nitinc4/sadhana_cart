@@ -183,7 +183,7 @@ class _ReferAndEarnPageState extends ConsumerState<ReferAndEarnPage> {
                                 Icon(Icons.people, color: Colors.white, size: 24),
                                 const SizedBox(width: 8),
                                 const Text(
-                                  "Both get ₹100 reward!",
+                                  "Both get ₹50 reward!",
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
@@ -250,7 +250,7 @@ class _ReferAndEarnPageState extends ConsumerState<ReferAndEarnPage> {
                                       ),
                                       IconButton(
                                         icon: Icon(Icons.share, color: AppColor.primaryColor),
-                                        onPressed: _user?.referralCode == null ? null : () => _shareViaSms('Use my referral code ${_user!.referralCode} to sign up and get ₹100 reward! Download now: [Your App Link]'),
+                                        onPressed: _user?.referralCode == null ? null : () => _shareViaSms('Use my referral code ${_user!.referralCode} to sign up and get ₹50 reward! Download now: [Your App Link]'),
                                       ),
                                     ],
                                   ),

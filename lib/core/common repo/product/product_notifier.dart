@@ -202,8 +202,8 @@ class ProductNotifier extends StateNotifier<List<ProductModel>> {
   bool _hasMore = true;
   bool _isLoading = false;
 
-  /// Page size
-  final int _limit = 30;
+  /// Page size (no longer used, fetching all for client-side pagination)
+  final int _limit = 1000;
 
   ProductNotifier(this.ref) : super([]);
 
@@ -224,9 +224,8 @@ class ProductNotifier extends StateNotifier<List<ProductModel>> {
     try {
       Query query = FirebaseFirestore.instance
           .collection(ProductService.products)
-      // 🔥 FIX: use documentId instead of productid
           .orderBy(FieldPath.documentId, descending: true)
-          .limit(_limit);
+          .limit(1000); // Fetch up to 1000 to paginate on client side
 
       if (_lastDocument != null) {
         query = query.startAfterDocument(_lastDocument!);

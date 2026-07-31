@@ -5,6 +5,8 @@ import 'package:sadhana_cart/core/common model/brand/brand_model.dart';
 import 'package:sadhana_cart/core/common repo/subcategory/subcategory_notifier.dart';
 import 'package:sadhana_cart/core/common repo/product/product_notifier.dart';
 import 'package:sadhana_cart/features/home screen/widgets/all_products_tile.dart';
+import 'package:sadhana_cart/core/skeletonizer/product_loader.dart';
+import 'package:sadhana_cart/core/widgets/paginated_product_grid.dart';
 import 'package:sadhana_cart/core/widgets/loader.dart';
 import 'package:collection/collection.dart';
 
@@ -274,20 +276,12 @@ class _BrandDetailsPageState extends ConsumerState<BrandDetailsPage> {
                 );
               }
 
-              return SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: 0.65,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      return AllProductsTile(product: filteredProducts[index]);
-                    },
-                    childCount: filteredProducts.length,
+              return SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: PaginatedProductGrid(
+                    products: filteredProducts,
+                    itemsPerPage: 50,
                   ),
                 ),
               );

@@ -1,14 +1,21 @@
 import 'dart:developer';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sadhana_cart/core/common repo/product/product_notifier.dart';
+import 'package:sadhana_cart/core/common%20model/product/product_model.dart';
+import 'package:sadhana_cart/core/common%20repo/auth/auth_notifier.dart';
+import 'package:sadhana_cart/core/common%20repo/favorite/fav_model_notifier.dart';
+import 'package:sadhana_cart/core/common%20repo/product/product_notifier.dart';
+import 'package:sadhana_cart/core/common%20services/favorite/favorite_service.dart';
 import 'package:sadhana_cart/core/constants/constants.dart';
 import 'package:sadhana_cart/core/helper/navigation_helper.dart';
 import 'package:sadhana_cart/core/skeletonizer/image_loader.dart';
 import 'package:sadhana_cart/core/skeletonizer/product_loader.dart';
 import 'package:sadhana_cart/core/widgets/loader.dart';
+import 'package:sadhana_cart/core/widgets/snack_bar.dart';
+import 'package:sadhana_cart/features/rating/view%20model/rating_notifier.dart';
 import 'package:sadhana_cart/l10n/app_localizations.dart';
 
 class FeaturedProductTile extends ConsumerWidget {
@@ -266,27 +273,73 @@ class FeaturedProductTile extends ConsumerWidget {
                       ),
                     ),
                   ),
+
                 Positioned(
-                  bottom: 10,
-                  right: 10,
+                  top: 8,
+                  right: 8,
                   child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
+                    decoration: const BoxDecoration(
+                      color: Colors.black26,
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: theme.shadowColor.withOpacity(0.12),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
                     ),
-                    child: Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 20,
-                      color: theme.colorScheme.primary,
+                    child: Consumer(
+                      builder: (context, ref, child) {
+                        final favSet = ref.watch(favoriteModelProvider);
+                        final isLoggedIn = ref.watch(authNotifierProvider);
+                        
+                        final model = favSet.firstWhereOrNull(
+                          (e) => e.productid == product.productid,
+                        );
+                        final favoriteId = model?.favoriteId;
+                        final isFavorite = favoriteId != null;
+
+                        return IconButton(
+                          icon: Icon(
+                            isFavorite ? Icons.favorite : Icons.favorite_border,
+                            color: isFavorite ? Colors.red : Colors.white,
+                            size: 18,
+                          ),
+                          onPressed: () async {
+                            if (!isLoggedIn) {
+                              showCustomSnackbar(
+                                type: ToastType.error,
+                                message: "Please login to add to wishlist",
+                                context: context,
+                              );
+                              return;
+                            }
+
+                            if (isFavorite) {
+                              final success = await FavoriteService.deleteFavorite(
+                                favoriteId: favoriteId,
+                                product: product,
+                                ref: ref,
+                              );
+                              if (success && context.mounted) {
+                                showCustomSnackbar(
+                                  type: ToastType.success,
+                                  message: "Removed from wishlist",
+                                  context: context,
+                                );
+                              }
+                            } else {
+                              final success = await FavoriteService.addToFavorite(
+                                product: product,
+                                ref: ref,
+                              );
+                              if (success && context.mounted) {
+                                showCustomSnackbar(
+                                  type: ToastType.success,
+                                  message: "Added to wishlist",
+                                  context: context,
+                                );
+                              }
+                            }
+                          },
+                          constraints: const BoxConstraints(),
+                          padding: const EdgeInsets.all(6),
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -309,6 +362,29 @@ class FeaturedProductTile extends ConsumerWidget {
                       fontWeight: FontWeight.w600,
                       height: 1.3,
                     ),
+                  ),
+                  Consumer(
+                    builder: (context, ref, child) {
+                      final ratingAsync = ref.watch(avgRatingProvider(product.productid ?? ''));
+                      final double finalRating = ratingAsync.value ?? (product.rating ?? 0.0);
+                      
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.star, color: Colors.amber, size: 14),
+                            const SizedBox(width: 4),
+                            Text(
+                              finalRating.toStringAsFixed(1),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 8),
                   Row(

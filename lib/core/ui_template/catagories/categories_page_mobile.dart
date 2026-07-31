@@ -12,8 +12,15 @@ import 'package:sadhana_cart/core/common model/product/product_model.dart';
 import 'package:sadhana_cart/core/helper/navigation_helper.dart';
 import 'package:sadhana_cart/l10n/app_localizations.dart';
 import 'package:sadhana_cart/core/colors/app_color.dart';
+import 'package:sadhana_cart/core/themes/app_themes.dart';
 import 'package:sadhana_cart/core/skeletonizer/product_grid_loader.dart';
 import 'package:sadhana_cart/core/widgets/loader.dart';
+import 'package:sadhana_cart/features/home%20screen/model/custom_home_page_drawer.dart';
+import 'package:sadhana_cart/core/common repo/favorite/fav_model_notifier.dart';
+import 'package:sadhana_cart/core/common services/favorite/favorite_service.dart';
+import 'package:sadhana_cart/core/common repo/auth/auth_notifier.dart';
+import 'package:sadhana_cart/features/rating/view model/rating_notifier.dart';
+import 'package:sadhana_cart/core/widgets/snack_bar.dart';
 
 class CategoriesPageMobile extends ConsumerStatefulWidget {
   const CategoriesPageMobile({super.key});
@@ -57,6 +64,7 @@ class _CategoriesPageMobileState extends ConsumerState<CategoriesPageMobile> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
+      drawer: const CustomHomePageDrawer(),
       appBar: AppBar(
         title: Text(
           selectedCategory ??
@@ -69,22 +77,7 @@ class _CategoriesPageMobileState extends ConsumerState<CategoriesPageMobile> {
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: Container(
-        decoration: BoxDecoration(
-          gradient: isDark
-              ? LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    theme.colorScheme.background.withOpacity(0.6),
-                    theme.colorScheme.background,
-                  ],
-                )
-              : const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFFE6F7FF), Color(0xFFBEE8FF)],
-                ),
-        ),
+        decoration: AppThemes.getBackgroundGradient(context),
         child: categoriesAsync.when(
           data: (categories) {
             if (categories.isEmpty) {
@@ -457,25 +450,91 @@ class _CategoriesPageMobileState extends ConsumerState<CategoriesPageMobile> {
               flex: 3,
               child: ClipRRect(
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                child: CachedNetworkImage(
-                  imageUrl: image,
-                  fit: BoxFit.cover, // Changed to cover for consistency
-                  width: double.infinity,
-                  height: double.infinity,
-                  placeholder: (context, url) => Container(
-                    color: theme.colorScheme.surfaceVariant,
-                    child: const Center(
-                      child: SizedBox(
-                        width: 32,
-                        height: 32,
-                        child: Loader(size: 28),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CachedNetworkImage(
+                      imageUrl: image,
+                      fit: BoxFit.cover, // Changed to cover for consistency
+                      width: double.infinity,
+                      height: double.infinity,
+                      placeholder: (context, url) => Container(
+                        color: theme.colorScheme.surfaceVariant,
+                        child: const Center(
+                          child: SizedBox(
+                            width: 32,
+                            height: 32,
+                            child: Loader(size: 28),
+                          ),
+                        ),
+                      ),
+                      errorWidget: (context, url, error) => Container(
+                        color: theme.colorScheme.surfaceVariant,
+                        child: const Icon(Icons.image_not_supported, size: 48),
                       ),
                     ),
-                  ),
-                  errorWidget: (context, url, error) => Container(
-                    color: theme.colorScheme.surfaceVariant,
-                    child: const Icon(Icons.image_not_supported, size: 48),
-                  ),
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Consumer(
+                        builder: (context, ref, child) {
+                          final favSet = ref.watch(favoriteModelProvider);
+                          final isLoggedIn = ref.watch(authNotifierProvider);
+                          
+                          final model = favSet.firstWhereOrNull(
+                            (e) => e.productid == product.productid,
+                          );
+                          final favoriteId = model?.favoriteId;
+                          final isFavorite = favoriteId != null;
+
+                          return IconButton(
+                            icon: Icon(
+                              isFavorite ? Icons.favorite : Icons.favorite_border, 
+                              color: isFavorite ? Colors.red : Colors.grey.shade400,
+                              size: 20,
+                            ),
+                            onPressed: () async {
+                              if (!isLoggedIn) {
+                                showCustomSnackbar(
+                                  type: ToastType.error,
+                                  message: "Please login to add to wishlist",
+                                  context: context,
+                                );
+                                return;
+                              }
+
+                              if (isFavorite) {
+                                final success = await FavoriteService.deleteFavorite(
+                                  favoriteId: favoriteId,
+                                  product: product,
+                                  ref: ref,
+                                );
+                                if (success && context.mounted) {
+                                  showCustomSnackbar(
+                                    type: ToastType.success,
+                                    message: "Removed from wishlist",
+                                    context: context,
+                                  );
+                                }
+                              } else {
+                                final success = await FavoriteService.addToFavorite(
+                                  product: product,
+                                  ref: ref,
+                                );
+                                if (success && context.mounted) {
+                                  showCustomSnackbar(
+                                    type: ToastType.success,
+                                    message: "Added to wishlist",
+                                    context: context,
+                                  );
+                                }
+                              }
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -499,6 +558,27 @@ class _CategoriesPageMobileState extends ConsumerState<CategoriesPageMobile> {
                           height: 1.2, // Fixed line height
                         ),
                       ),
+                    ),
+                    const SizedBox(height: 4),
+                    Consumer(
+                      builder: (context, ref, child) {
+                        final ratingAsync = ref.watch(avgRatingProvider(product.productid ?? ''));
+                        final double finalRating = ratingAsync.value ?? (product.rating ?? 0.0);
+                        
+                        return Row(
+                          children: [
+                            Icon(Icons.star, color: Colors.amber, size: 14),
+                            const SizedBox(width: 4),
+                            Text(
+                              finalRating.toStringAsFixed(1),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 4),
                     /// PRICE

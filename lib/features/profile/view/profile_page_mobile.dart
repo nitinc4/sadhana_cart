@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sadhana_cart/main.dart';
 import 'package:sadhana_cart/features/profile/widget/additional_info_card.dart';
 import 'package:sadhana_cart/features/profile/widget/profile_card.dart';
+import 'package:sadhana_cart/features/home%20screen/model/custom_home_page_drawer.dart';
+import 'package:sadhana_cart/core/themes/app_themes.dart';
+import 'package:sadhana_cart/l10n/app_localizations.dart';
 
 class ProfilePageMobile extends ConsumerWidget {
   const ProfilePageMobile({super.key});
@@ -16,14 +19,16 @@ class ProfilePageMobile extends ConsumerWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF11131A) : const Color(0xFFF3F4F6),
+      drawer: const CustomHomePageDrawer(),
       appBar: AppBar(
-        title: Text('My Profile', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24, color: theme.colorScheme.onSurface, letterSpacing: -0.5)),
+        title: Text(AppLocalizations.of(context)!.myProfile, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24, color: theme.colorScheme.onSurface, letterSpacing: -0.5)),
         centerTitle: false,
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
-      body: const SafeArea(
+      body: Container(
+        decoration: AppThemes.getBackgroundGradient(context),
+        child: const SafeArea(
         child: SingleChildScrollView(
           physics: BouncingScrollPhysics(),
           child: Column(
@@ -37,6 +42,7 @@ class ProfilePageMobile extends ConsumerWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

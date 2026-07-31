@@ -1,8 +1,4 @@
-import 'dart:developer';
-
-import 'package:firebase_core/firebase_core.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:sadhana_cart/firebase_options.dart';
 
 // MODELS
 import 'package:sadhana_cart/core/common model/banner/banner_model.dart';
@@ -25,18 +21,8 @@ class MainHelper {
   static const String localBox = 'localDataBox';
 
   static Future<void> inits() async {
-    // 🔥 Firebase (INITIALIZE ONCE)
-    try {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-    } catch (e, s) {
-      log('Firebase init skipped / already initialized: $e');
-      log('$s');
-    }
-
-    // 🔥 Hive (INITIALIZE ONCE)
-    await Hive.initFlutter();
+    // 🔥 Firebase is already initialized in main() — skip here
+    // 🔥 Hive.initFlutter() is already called in main() — skip here
 
     // 🔐 REGISTER ADAPTERS SAFELY (ONCE ONLY)
 

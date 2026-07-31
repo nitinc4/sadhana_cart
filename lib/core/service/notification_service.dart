@@ -106,15 +106,14 @@ class NotificationService {
 
       await _initializeLocalNotifications();
       await _createAndroidChannel();
-      await _requestPermissions();
+      
       await _listenForegroundMessages();
       await _listenNotificationTap();
       await _handleToken();
       
-      // ✅ Subscribe to broadcast topic for mass notifications
       await subscribeToTopic('all_users');
-    } catch (e) {
-      log('Notification init error: $e');
+    } catch (e, stackTrace) {
+      debugPrint('Notification init error: $e\n$stackTrace');
     }
   }
 
@@ -122,8 +121,17 @@ class NotificationService {
 
   static Future<void> _initializeLocalNotifications() async {
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const iosInit = DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    );
 
-    const initSettings = InitializationSettings(android: androidInit);
+    final initSettings = InitializationSettings(
+      android: androidInit,
+      iOS: Platform.isIOS ? iosInit : null,
+      macOS: (Platform.isMacOS || Platform.isIOS) ? iosInit : null,
+    );
 
     await _localNotificationsPlugin.initialize(
       initSettings,
@@ -247,44 +255,56 @@ class NotificationService {
   // ------------------ FCM LISTENERS ------------------
 
   Future<void> _listenForegroundMessages() async {
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-      final notification = message.notification;
-      if (notification == null) return;
+    FirebaseMessaging.onMessage.listen(
+      (RemoteMessage message) async {
+        final notification = message.notification;
+        if (notification == null) return;
 
-      final screen = message.data['screen'] ?? 'home';
+        final screen = message.data['screen'] ?? 'home';
 
-      final model = NotificationModel(
-        title: notification.title ?? 'Notification',
-        body: notification.body ?? '',
-        date: DateTime.now().toIso8601String(),
-        screen: screen,
-      );
+        final model = NotificationModel(
+          title: notification.title ?? 'Notification',
+          body: notification.body ?? '',
+          date: DateTime.now().toIso8601String(),
+          screen: screen,
+        );
 
-      // Persist via provider
-      try {
-        container.read(notificationProvider.notifier).addNotification(model);
-      } catch (e) {
-        log('Failed to add notification to provider: $e');
-      }
+        // Persist via provider
+        try {
+          container.read(notificationProvider.notifier).addNotification(model);
+        } catch (e) {
+          log('Failed to add notification to provider: $e');
+        }
 
-      await _showLocalNotification(
-        title: model.title,
-        body: model.body,
-        payload: screen,
-      );
-    });
+        await _showLocalNotification(
+          title: model.title,
+          body: model.body,
+          payload: screen,
+        );
+      },
+      onError: (e) {
+        log('FCM foreground message stream error (non-fatal): $e');
+      },
+      cancelOnError: false,
+    );
   }
 
   Future<void> _listenNotificationTap() async {
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      final screen = message.data['screen'];
-      if (screen != null && navigatorKey.currentState?.context != null) {
-        navigateWithRoute(
-          context: navigatorKey.currentState!.context,
-          screenPath: screen,
-        );
-      }
-    });
+    FirebaseMessaging.onMessageOpenedApp.listen(
+      (RemoteMessage message) {
+        final screen = message.data['screen'];
+        if (screen != null && navigatorKey.currentState?.context != null) {
+          navigateWithRoute(
+            context: navigatorKey.currentState!.context,
+            screenPath: screen,
+          );
+        }
+      },
+      onError: (e) {
+        log('FCM message-opened-app stream error (non-fatal): $e');
+      },
+      cancelOnError: false,
+    );
   }
 
   // ------------------ PERMISSIONS ------------------
@@ -306,33 +326,53 @@ class NotificationService {
   // ------------------ TOKEN HANDLING ------------------
 
   Future<void> _handleToken() async {
-    final token = await FirebaseMessaging.instance.getToken();
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-
-    if (token != null && uid != null) {
-      await FirebaseFirestore.instance.collection('users').doc(uid).update({
-        'fcmToken': token,
-      });
-    }
-
-    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+    try {
+      // This may fail on iOS simulators where APNs is not available.
+      final token = await FirebaseMessaging.instance.getToken();
       final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid != null) {
+
+      if (token != null && uid != null) {
         await FirebaseFirestore.instance.collection('users').doc(uid).update({
-          'fcmToken': newToken,
+          'fcmToken': token,
         });
       }
-    });
+
+      FirebaseMessaging.instance.onTokenRefresh.listen(
+        (newToken) async {
+          final uid = FirebaseAuth.instance.currentUser?.uid;
+          if (uid != null) {
+            await FirebaseFirestore.instance
+                .collection('users')
+                .doc(uid)
+                .update({'fcmToken': newToken});
+          }
+        },
+        onError: (e) {
+          log('FCM token refresh stream error (non-fatal): $e');
+        },
+        cancelOnError: false,
+      );
+    } catch (e) {
+      debugPrint('Failed to get FCM token (expected on iOS simulator): $e');
+    }
   }
 
   // ------------------ TOPICS ------------------
 
   static Future<void> subscribeToTopic(String topic) async {
-    await FirebaseMessaging.instance.subscribeToTopic(topic);
+    try {
+      await FirebaseMessaging.instance.subscribeToTopic(topic);
+    } catch (e) {
+      debugPrint('Failed to subscribe to topic $topic: $e');
+    }
   }
 
   static Future<void> unsubscribeFromTopic(String topic) async {
-    await FirebaseMessaging.instance.unsubscribeFromTopic(topic);
+    try {
+      await FirebaseMessaging.instance.unsubscribeFromTopic(topic);
+    } catch (e) {
+      debugPrint('Failed to unsubscribe from topic $topic: $e');
+    }
   }
 
   // ------------------ SEND ADMIN NOTIFICATION ------------------

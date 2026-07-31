@@ -529,4 +529,31 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get unableToDeleteAccount =>
       'கணக்கை நீக்க இயலவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get brands => 'Brands';
+
+  @override
+  String get exploreProductsFrom => 'Explore products from';
+
+  @override
+  String get shopNow => 'Shop Now';
+
+  @override
+  String get popularCategories => 'Popular Categories';
+
+  @override
+  String get recommendedProducts => 'Recommended Products';
+
+  @override
+  String get letsBeginShopping => 'Let\'s begin your Sadhana Cart shopping';
+
+  @override
+  String get getFirstOrderDiscount => 'Get ₹50 OFF on your first order!';
+
+  @override
+  String get loginToShop => 'Login to Shop';
+
+  @override
+  String get detecting => 'Detecting...';
 }

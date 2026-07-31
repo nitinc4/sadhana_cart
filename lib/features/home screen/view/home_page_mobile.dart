@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sadhana_cart/core/colors/app_color.dart';
+import 'package:sadhana_cart/core/themes/app_themes.dart';
 import 'package:sadhana_cart/core/helper/navigation_helper.dart';
 import 'package:sadhana_cart/core/skeletonizer/product_grid_loader.dart';
 import 'package:sadhana_cart/features/home%20screen/model/custom_home_page_drawer.dart';
@@ -15,11 +16,17 @@ import 'package:sadhana_cart/features/home%20screen/widgets/brands_section.dart'
 import 'package:sadhana_cart/features/notification/view%20model/notification_notifier.dart';
 import 'package:sadhana_cart/features/notification/view/notification_page_mobile.dart';
 import 'package:sadhana_cart/core/common%20repo/product/product_notifier.dart';
+import 'package:sadhana_cart/core/widgets/paginated_product_grid.dart';
 import 'package:sadhana_cart/features/search%20product/view/search_product_mobile.dart';
 import 'package:sadhana_cart/l10n/app_localizations.dart';
 import 'package:sadhana_cart/main.dart';
 import 'package:sadhana_cart/features/splash/view/splash_page_mobile.dart';
 import 'package:sadhana_cart/features/offline/view/offline_page.dart';
+import 'package:sadhana_cart/core/common%20model/customer/customer_model.dart';
+import 'package:sadhana_cart/features/profile/view%20model/user_notifier.dart';
+import 'package:sadhana_cart/core/common%20repo/auth/auth_notifier.dart';
+import 'package:sadhana_cart/core/common%20repo/popup/popup_notifier.dart';
+import 'package:sadhana_cart/features/home%20screen/widgets/popup_ad_dialog.dart';
 
 class HomePageMobile extends ConsumerStatefulWidget {
   const HomePageMobile({super.key});
@@ -39,15 +46,7 @@ class _HomePageMobileState extends ConsumerState<HomePageMobile> {
       ref.read(productProvider.notifier).initializeProducts();
     });
 
-    _scrollController.addListener(() {
-      final notifier = ref.read(productProvider.notifier);
-      if (_scrollController.position.pixels >=
-              _scrollController.position.maxScrollExtent - 200 &&
-          !notifier.isLoading &&
-          notifier.hasMore) {
-        notifier.fetchNextProducts();
-      }
-    });
+    // Infinite scrolling removed in favor of pagination
   }
 
   @override
@@ -62,6 +61,25 @@ class _HomePageMobileState extends ConsumerState<HomePageMobile> {
     final notifier = ref.read(productProvider.notifier);
     final notifications = ref.watch(notificationProvider);
     final unreadCount = notifications.where((n) => !n.isRead).length;
+
+    ref.listen(popupNotifierProvider, (previous, next) {
+      if (next.hasValue && next.value!.isNotEmpty) {
+        final popupNotifier = ref.read(popupNotifierProvider.notifier);
+        final popup = popupNotifier.getNextPopupToShow();
+        
+        if (popup != null) {
+          popupNotifier.markPopupAsShown(popup.id);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              showDialog(
+                context: context,
+                builder: (context) => PopupAdDialog(popup: popup),
+              );
+            }
+          });
+        }
+      }
+    });
 
     // Dark mode flag and adaptive colors
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -145,19 +163,7 @@ class _HomePageMobileState extends ConsumerState<HomePageMobile> {
       ),
 
       body: Container(
-        decoration: BoxDecoration(
-          gradient: isDark
-              ? LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.black, Colors.grey[900]!],
-                )
-              : const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFFE6F7FF), Color(0xFFBEE8FF)],
-                ),
-        ),
+        decoration: AppThemes.getBackgroundGradient(context),
         child: Container(
           color: overlayColor, // adaptive glass overlay
           child: Padding(
@@ -166,72 +172,6 @@ class _HomePageMobileState extends ConsumerState<HomePageMobile> {
             ), // add side padding
             child: Column(
               children: [
-                const SizedBox(height: 10),
-
-                const CategoriesListMobile(),
-                const SizedBox(height: 12),
-
-                // Search bar
-                InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: () {
-                    navigateTo(
-                      context: context,
-                      screen: const SearchProductMobile(),
-                    );
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: searchBg,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: searchBorderColor),
-                      boxShadow: [
-                        BoxShadow(
-                          color: isDark
-                              ? Colors.black.withOpacity(0.4)
-                              : Colors.black.withOpacity(0.03),
-                          blurRadius: 6,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: searchIconBg,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(
-                            Icons.search,
-                            color: searchIconColor,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            AppLocalizations.of(context)!.searchHint,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: isDark ? Colors.white70 : Colors.grey,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // Scrollable area (slivers must be inside a CustomScrollView)
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: () async {
@@ -326,6 +266,78 @@ class _HomePageMobileState extends ConsumerState<HomePageMobile> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       slivers: [
                         const SliverToBoxAdapter(child: SizedBox(height: 10)),
+                        const SliverToBoxAdapter(child: _DynamicGreeting()),
+                        const SliverToBoxAdapter(child: SizedBox(height: 10)),
+                        
+                        SliverAppBar(
+                          floating: true,
+                          snap: true,
+                          elevation: 0,
+                          backgroundColor: Colors.transparent,
+                          automaticallyImplyLeading: false,
+                          titleSpacing: 0,
+                          toolbarHeight: 64,
+                          title: InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: () {
+                              navigateTo(
+                                context: context,
+                                screen: const SearchProductMobile(),
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: searchBg,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: searchBorderColor),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: isDark
+                                        ? Colors.black.withOpacity(0.4)
+                                        : Colors.black.withOpacity(0.03),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: searchIconBg,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Icon(
+                                      Icons.search,
+                                      color: searchIconColor,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      AppLocalizations.of(context)!.searchHint,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: isDark ? Colors.white70 : Colors.grey,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        
+                        const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                        const SliverToBoxAdapter(child: CategoriesListMobile()),
+                        const SliverToBoxAdapter(child: SizedBox(height: 12)),
 
                         const SliverToBoxAdapter(child: BannerListMobile()),
                         const SliverToBoxAdapter(child: SizedBox(height: 20)),
@@ -369,30 +381,16 @@ class _HomePageMobileState extends ConsumerState<HomePageMobile> {
                         ),
                         const SliverToBoxAdapter(child: SizedBox(height: 20)),
 
-                        SliverPadding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: sidePadding,
-                          ), // apply same side padding to grid
-                          sliver: SliverGrid(
-                            delegate: SliverChildBuilderDelegate(
-                              (context, index) {
-                                if (index < products.length) {
-                                  final product = products[index];
-                                  return AllProductsTile(product: product);
-                                } else {
-                                  return const ProductGridLoader();
-                                }
-                              },
-                              childCount:
-                                  products.length + (notifier.hasMore ? 1 : 0),
-                            ),
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  mainAxisSpacing: 5,
-                                  crossAxisSpacing: 2,
-                                  childAspectRatio: 0.65,
-                                ),
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: sidePadding),
+                            child: products.isEmpty && notifier.isLoading
+                                ? const ProductGridLoader()
+                                : PaginatedProductGrid(
+                                    products: products,
+                                    itemsPerPage: 50,
+                                    scrollController: _scrollController,
+                                  ),
                           ),
                         ),
                         const SliverToBoxAdapter(child: SizedBox(height: 20)),
@@ -405,6 +403,62 @@ class _HomePageMobileState extends ConsumerState<HomePageMobile> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _DynamicGreeting extends ConsumerWidget {
+  const _DynamicGreeting();
+
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good Morning';
+    if (hour < 17) return 'Good Afternoon';
+    return 'Good Evening';
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLoggedIn = ref.watch(authNotifierProvider);
+    final userAsync = ref.watch(getCurrentUserProfile);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final color = isDark ? Colors.white : Colors.black87;
+
+    if (!isLoggedIn) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          '${_getGreeting()}!',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
+      );
+    }
+
+    return userAsync.when(
+      data: (user) {
+        String name = '';
+        if (user is CustomerModel && user.name != null && user.name!.isNotEmpty) {
+          name = ', ${user.name!.split(' ').first}';
+        }
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            '${_getGreeting()}$name!',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
     );
   }
 }

@@ -80,7 +80,6 @@ Future<void> main() async {
 
 /// ---------------- BACKGROUND INITIALIZATION ----------------
 
-final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
 Future<void> _initializeApp(ProviderContainer container) async {
   try {
@@ -92,17 +91,18 @@ Future<void> _initializeApp(ProviderContainer container) async {
 
     // ✅ Enable Firestore offline persistence for faster loads
     final firestore = FirebaseFirestore.instance;
-    await firestore.enableNetwork();
     firestore.settings = const Settings(
       persistenceEnabled: true,
       sslEnabled: true,
       cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
     );
+    // enableNetwork is automatic in modern SDKs, but if called, it must be AFTER settings.
+    await firestore.enableNetwork();
 
     // ✅ Parallelize independent services
     await Future.wait([
       MainHelper.inits(),
-      _initNotifications(),
+      _initNotifications(container),
       _initAlgolia(),
     ], eagerError: false);
 
@@ -112,20 +112,10 @@ Future<void> _initializeApp(ProviderContainer container) async {
 }
 
 /// ✅ NEW: Separate Notifications initialization (Hive already initialized)
-Future<void> _initNotifications() async {
+Future<void> _initNotifications(ProviderContainer container) async {
   try {
-    final notificationService = NotificationService(container: ProviderContainer());
+    final notificationService = NotificationService(container: container);
     await notificationService.initialize();
-
-    // Initialize flutter_local_notifications
-    const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-
-    const InitializationSettings initializationSettings = InitializationSettings(
-      android: initializationSettingsAndroid,
-    );
-
-    await flutterLocalNotificationsPlugin.initialize(initializationSettings);
   } catch (e) {
     debugPrint("Notifications init error: $e");
   }

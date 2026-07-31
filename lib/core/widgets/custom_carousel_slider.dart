@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:sadhana_cart/core/colors/app_color.dart';
 import 'package:sadhana_cart/core/common%20model/product/product_model.dart';
 import 'package:sadhana_cart/core/common%20repo/auth/auth_notifier.dart';
@@ -113,72 +114,88 @@ class CustomCarouselSlider extends ConsumerWidget {
                 onPressed: () => navigateBack(context: context),
                 icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
               ),
-              Consumer(
-                builder: (context, ref, child) {
-                  final favSet = ref.watch(favoriteProvider);
-                  final checkUser = ref.watch(authNotifierProvider);
-                  final isFavorite = favSet.any(
-                    (e) => e.productid == product.productid,
-                  );
-                  final favModel = ref.watch(favoriteModelProvider);
-                  final matchedFavorite = favModel.firstWhereOrNull(
-                    (e) => e.productid == product.productid,
-                  );
-                  final String? existsFavoriteId = matchedFavorite?.favoriteId;
-                  final loader = ref.watch(favoriteLoadingProvider);
-                  return AbsorbPointer(
-                    absorbing: loader,
-                    child: IconButton(
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        shape: const CircleBorder(),
-                      ),
-                      onPressed: () async {
-                        if (!checkUser) {
-                          navigateTo(
-                            context: context,
-                            screen: const SignInMobile(),
-                          );
-                          return;
-                        }
-                        try {
-                          if (!isFavorite) {
-                            await FavoriteService.addToFavorite(
-                              product: product,
-                              ref: ref,
-                            );
-                            if (context.mounted) {
-                              showCustomSnackbar(
-                                context: context,
-                                message: "Added to favorite",
-                                type: ToastType.success,
-                              );
-                            }
-                          } else if (existsFavoriteId != null) {
-                            await FavoriteService.deleteFavorite(
-                              favoriteId: existsFavoriteId,
-                              product: product,
-                              ref: ref,
-                            );
-                            if (context.mounted) {
-                              showCustomSnackbar(
-                                context: context,
-                                message: "Removed from favorite",
-                                type: ToastType.success,
-                              );
-                            }
-                          }
-                        } catch (e) {
-                          log("Error toggling favorite: $e");
-                        }
-                      },
-                      icon: Icon(
-                        isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: isFavorite ? Colors.red : Colors.black,
-                      ),
+              Row(
+                children: [
+                  IconButton(
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      shape: const CircleBorder(),
                     ),
-                  );
-                },
+                    onPressed: () {
+                      final url = 'https://sadhanacart.com/product/${product.productid ?? ''}';
+                      Share.share('Check out this amazing product: ${product.name}\n\n$url');
+                    },
+                    icon: const Icon(Icons.share, color: Colors.black, size: 22),
+                  ),
+                  const SizedBox(width: 8),
+                  Consumer(
+                    builder: (context, ref, child) {
+                      final favSet = ref.watch(favoriteProvider);
+                      final checkUser = ref.watch(authNotifierProvider);
+                      final isFavorite = favSet.any(
+                        (e) => e.productid == product.productid,
+                      );
+                      final favModel = ref.watch(favoriteModelProvider);
+                      final matchedFavorite = favModel.firstWhereOrNull(
+                        (e) => e.productid == product.productid,
+                      );
+                      final String? existsFavoriteId = matchedFavorite?.favoriteId;
+                      final loader = ref.watch(favoriteLoadingProvider);
+                      return AbsorbPointer(
+                        absorbing: loader,
+                        child: IconButton(
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            shape: const CircleBorder(),
+                          ),
+                          onPressed: () async {
+                            if (!checkUser) {
+                              navigateTo(
+                                context: context,
+                                screen: const SignInMobile(),
+                              );
+                              return;
+                            }
+                            try {
+                              if (!isFavorite) {
+                                await FavoriteService.addToFavorite(
+                                  product: product,
+                                  ref: ref,
+                                );
+                                if (context.mounted) {
+                                  showCustomSnackbar(
+                                    context: context,
+                                    message: "Added to favorite",
+                                    type: ToastType.success,
+                                  );
+                                }
+                              } else if (existsFavoriteId != null) {
+                                await FavoriteService.deleteFavorite(
+                                  favoriteId: existsFavoriteId,
+                                  product: product,
+                                  ref: ref,
+                                );
+                                if (context.mounted) {
+                                  showCustomSnackbar(
+                                    context: context,
+                                    message: "Removed from favorite",
+                                    type: ToastType.success,
+                                  );
+                                }
+                              }
+                            } catch (e) {
+                              log("Error toggling favorite: $e");
+                            }
+                          },
+                          icon: Icon(
+                            isFavorite ? Icons.favorite : Icons.favorite_border,
+                            color: isFavorite ? Colors.red : Colors.black,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),

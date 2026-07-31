@@ -30,11 +30,11 @@ class RatingModel {
       'ratingId': ratingId,
       'userId': userId,
       'userName': userName,
-      'productid': productid,
+      'productId': productid, // Changed from productid to productId for website compatibility
       'image': image,
       'rating': rating,
       'comment': comment,
-      'reviewImages': reviewImages, // New field
+      'images': reviewImages, // Changed from reviewImages to images for website compatibility
       'createdAt': createdAt,
     };
   }
@@ -71,12 +71,12 @@ class RatingModel {
       ratingId: _asString(map['ratingId'], ''),
       userId: _asString(map['userId'], ''),
       userName: _asString(map['userName'], 'Anonymous'),
-      productid: _asString(map['productid'], ''),
+      productid: _asString(map['productId'] ?? map['productid'], ''),
       image: _asString(map['image'], ''),
       rating: _asDouble(map['rating'], 0.0),
       comment: _asString(map['comment'], ''),
-      reviewImages: (map['reviewImages'] is List)
-          ? (map['reviewImages'] as List).map((e) => _asString(e)).where((s) => s.isNotEmpty).toList()
+      reviewImages: ((map['images'] ?? map['reviewImages']) is List)
+          ? ((map['images'] ?? map['reviewImages']) as List).map((e) => _asString(e)).where((s) => s.isNotEmpty).toList()
           : <String>[],
       createdAt: _asTimestamp(map['createdAt'] ?? Timestamp.now()),
     );

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class AppThemes {
 
   static const Color primaryBlue = Color(0xFF1565C0);
+  static const Color darkPrimaryBlue = Color(0xFF4FC3F7); // Brighter blue for dark mode
   static const Color accentYellow = Color(0xFFFFC107);
   static const Color lightBackground = Color(0xFFF5F9FF);
   static const Color darkBackground = Color(0xFF0F172A);
@@ -44,6 +46,11 @@ class AppThemes {
       elevation: 0,
       centerTitle: true,
       titleTextStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white),
+      systemOverlayStyle: SystemUiOverlayStyle.light,
+    ),
+    
+    drawerTheme: const DrawerThemeData(
+      backgroundColor: lightBackground,
     ),
 
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
@@ -95,11 +102,11 @@ class AppThemes {
       labelLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
     ),
 
-    primaryColor: primaryBlue,
+    primaryColor: darkPrimaryBlue,
     scaffoldBackgroundColor: const Color(0xFF0B0B0B), // near black for clear dark mode
 
     colorScheme: const ColorScheme.dark(
-      primary: primaryBlue,
+      primary: darkPrimaryBlue,
       secondary: accentYellow,
       background: Color(0xFF0B0B0B),
       surface: Color(0xFF111214), // cards & surfaces
@@ -115,6 +122,11 @@ class AppThemes {
       elevation: 0,
       centerTitle: true,
       titleTextStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white),
+      systemOverlayStyle: SystemUiOverlayStyle.light,
+    ),
+    
+    drawerTheme: const DrawerThemeData(
+      backgroundColor: Color(0xFF111214),
     ),
 
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
@@ -124,8 +136,8 @@ class AppThemes {
 
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: primaryBlue,
-        foregroundColor: Colors.white,
+        backgroundColor: darkPrimaryBlue,
+        foregroundColor: Colors.black,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -140,7 +152,7 @@ class AppThemes {
      ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
       backgroundColor: Color(0xFF0F1720),
-      selectedItemColor: primaryBlue,
+      selectedItemColor: darkPrimaryBlue,
       unselectedItemColor: Colors.white70,
     ),
     bottomSheetTheme: const BottomSheetThemeData(
@@ -168,7 +180,28 @@ class AppThemes {
      ),
    );
 
- static ThemeData getTheme(bool isDark) {
-   return isDark ? darkTheme : lightTheme;
- }
- }
+  static ThemeData getTheme(bool isDark) {
+    return isDark ? darkTheme : lightTheme;
+  }
+
+  static BoxDecoration getBackgroundGradient(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      gradient: isDark
+          ? LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                theme.colorScheme.background.withOpacity(0.6),
+                theme.colorScheme.background,
+              ],
+            )
+          : const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFE6F7FF), Color(0xFFBEE8FF)],
+            ),
+    );
+  }
+}

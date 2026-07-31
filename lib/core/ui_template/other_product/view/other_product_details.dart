@@ -16,6 +16,7 @@ import 'package:sadhana_cart/core/ui_template/head phones/widgets/product_detail
 import 'package:sadhana_cart/core/widgets/custom_carousel_slider.dart';
 import 'package:sadhana_cart/core/widgets/custom_elevated_button.dart';
 import 'package:sadhana_cart/core/widgets/custom_rating_widget.dart'; // showRatingDialog
+import 'package:sadhana_cart/core/ui_template/common widgets/frequently_bought_together.dart';
 import 'package:sadhana_cart/core/widgets/custom_tile_dropdown.dart'
     show CustomTileDropdown;
 import 'package:sadhana_cart/core/widgets/loader.dart';
@@ -285,6 +286,9 @@ class _OtherProductDetailsState extends ConsumerState<OtherProductDetails> {
                 ),
               ),
             ),
+
+            // Frequently Bought Together Section
+            FrequentlyBoughtTogether(product: widget.product),
 
             /// ================= RATINGS SUMMARY + HISTOGRAM + LIST =================
             Consumer(

@@ -190,8 +190,8 @@ class CustomerService {
       final myUid = uid;
       if (referrerId == myUid) return ReferralResult.selfReferral;
 
-      // Both referrer and referee get 100 reward points
-      final int rewardAmount = 100;
+      // Both referrer and referee get 50 reward points
+      final int rewardAmount = 50;
 
       // perform transaction: set referredBy for current user and increment both wallets
       final batch = FirebaseFirestore.instance.batch();

@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sadhana_cart/core/skeletonizer/product_grid_loader.dart';
+import 'package:sadhana_cart/core/widgets/paginated_product_grid.dart';
 import 'package:sadhana_cart/core/common model/product/product_model.dart';
 import 'package:sadhana_cart/core/common services/product/product_service.dart';
 import 'package:sadhana_cart/features/home screen/widgets/all_products_tile.dart';
@@ -130,22 +131,13 @@ class _NewArrivalsPageState extends ConsumerState<NewArrivalsPage> {
           ? Center(child: Text(l10n.noProductsFound))
           : RefreshIndicator(
         onRefresh: _loadNewArrivals,
-        child: GridView.builder(
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(12),
-          physics:
-          const AlwaysScrollableScrollPhysics(), // helps pull-to-refresh even with few items [web:31]
-          gridDelegate:
-          const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 0.65,
+          child: PaginatedProductGrid(
+            products: _products,
+            itemsPerPage: 50,
           ),
-          itemCount: _products.length,
-          itemBuilder: (context, index) {
-            final product = _products[index];
-            return AllProductsTile(product: product);
-          },
         ),
       ),
     );
